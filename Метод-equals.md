@@ -14,63 +14,106 @@
 
 ## Реализация
 ````
-@Override
-public boolean equals(Object obj) {
-	// сравнение с самим собой
-	if (this == obj) {
-		return true;
+package testing;
+
+import java.util.Objects;
+
+public class EqualsDemoClass {
+
+	int int_field;
+
+	String string_field;
+
+	public EqualsDemoClass(int int_field, String string_field) {
+		this.int_field = int_field;
+		this.string_field = string_field;
 	}
-	// сравнение с null
-	if (obj == null) {
+
+	@Override
+	public boolean equals(Object obj) {
+		// сравнение с самим собой
+		if (this == obj) {
+			return true;
+		}
+		// сравнение с null
+		if (obj == null) {
+			return false;
+		}
+		// сравнение типа
+		if (obj instanceof EqualsDemoClass) {
+			// преобразование типа
+			return this.equals((EqualsDemoClass) obj);
+		}
 		return false;
 	}
-	// сравнение типа
-	if (obj instanceof ThisClass) {
-		// преобразование типа
-		ThisClass tc = (ThisClass) obj;
+
+	private boolean equals(EqualsDemoClass obj) {
 		// сравнение полей
 		// простые поля сравниваются операцией ==
 		// ссылки при помощи Objects.equals
-		return (int_field == tc.int_field) && 
-			Objects.equals(string_field, tc.string_field);
+		return int_field == obj.int_field && Objects.equals(string_field, obj.string_field);
 	}
-	return false;
 }
 ````
-Подробнее с реализацией можно ознакомиться в статье [How to Implement Java's equals Method Correctly](https://www.sitepoint.com/implement-javas-equals-method-correctly/)
 
 ## Тестирование
 ```
-@Test
-public void equals() {
-	final ThisClass tc = new ThisClass(testable.int_field, testable.string_field);
-	assertTrue(testable.equals(tc));
-}
+package testing;
 
-@Test
-public void equals_null() {
-	assertFalse(testable.equals(null));
-}
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
-@Test
-public void equals_self() {
-	assertTrue(testable.equals(testable));
-}
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 
-@Test
-public void equals_type() {
-	assertFalse(testable.equals(new Object()));
-}
+public class EqualsDemoClassTest {
 
-@Test
-public void equals_different_int_field() {
-	final ThisClass tc = new ThisClass(-1, testable.string_field);
-	assertFalse(testable.equals(edge));
-}
+	EqualsDemoClass testable;
 
-@Test
-public void equals_different_string_field() {
-	final ThisClass tc = new ThisClass(testable.int_field, "");
-	assertFalse(testable.equals(edge));
+	@BeforeEach
+	public void setup() {
+		testable = new EqualsDemoClass(10, "abc");
+	}
+
+	@AfterEach
+	public void teardown() {
+	}
+
+	@Test
+	public void equals() {
+		final EqualsDemoClass obj = new EqualsDemoClass(testable.int_field, testable.string_field);
+		assertTrue(testable.equals(obj));
+	}
+
+	@Test
+	public void equals_null() {
+		assertFalse(testable.equals(null));
+	}
+
+	@Test
+	public void equals_self() {
+		assertTrue(testable.equals(testable));
+	}
+
+	@Test
+	public void equals_type() {
+		assertFalse(testable.equals(new Object()));
+	}
+
+	@Test
+	public void equals_different_int_field() {
+		final EqualsDemoClass obj = new EqualsDemoClass(-1, testable.string_field);
+		assertFalse(testable.equals(obj));
+	}
+
+	@Test
+	public void equals_different_string_field() {
+		final EqualsDemoClass obj = new EqualsDemoClass(testable.int_field, "");
+		assertFalse(testable.equals(obj));
+	}
 }
 ```
+
+## Дополнительно
+Подробнее с реализацией можно ознакомиться в статье [How to Implement Java's equals Method Correctly](https://www.sitepoint.com/implement-javas-equals-method-correctly/)
